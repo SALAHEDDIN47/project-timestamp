@@ -24,7 +24,33 @@ app.get("/api/hello", function (req, res) {
   res.json({greeting: 'hello API'});
 });
 
+app.get("/api", (req, res) => {
+  const currentDate = new Date();
+  res.json({
+    unix: currentDate.getTime(),
+    utc: currentDate.toUTCString()
+  });
+});
+app.get("/api/:date", (req, res) => {
+    const date = req.params.date;
+    console.log(date);
+    let unix, utc;
+    if((new Date(parseInt(date))).toString() === "Invalid Date"){
+      res.json({error : "Invalid Date"});
+    }
+    
+    if((new Date(parseInt(date))).getTime() === parseInt(date) && date.indexOf('-') === -1 && date.indexOf(' ') === -1) {
+      console.log(date, 'IN MS');
+      unix = parseInt(date);
+      utc = (new Date(parseInt(date))).toUTCString();
+    } else {
+      console.log(date, 'NOT IN MS');
+      unix = (new Date(date)).getTime();
+      utc = (new Date(parseInt(unix))).toUTCString();
+    }
 
+    res.json({unix , utc });
+});
 
 // Listen on port set in environment variable or default to 3000
 var listener = app.listen(process.env.PORT || 3000, function () {
